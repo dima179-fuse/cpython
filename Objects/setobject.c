@@ -2167,6 +2167,23 @@ set_richcompare(PyObject *self, PyObject *w, int op)
     if(!PyAnySet_Check(w))
         Py_RETURN_NOTIMPLEMENTED;
 
+    if (v == w) {
+        switch (op) {
+            case Py_EQ:
+            case Py_LE:
+            case Py_GE:
+                /* a list is equal to itself */
+                Py_RETURN_TRUE;
+            case Py_NE:
+            case Py_LT:
+            case Py_GT:
+                Py_RETURN_FALSE;
+            default:
+                PyErr_BadArgument();
+                return NULL;
+        }
+    }
+
     switch (op) {
     case Py_EQ:
         if (PySet_GET_SIZE(v) != PySet_GET_SIZE(w))

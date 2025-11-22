@@ -4300,6 +4300,15 @@ dict_richcompare(PyObject *v, PyObject *w, int op)
         res = Py_NotImplemented;
     }
     else if (op == Py_EQ || op == Py_NE) {
+        if (v == w) {
+            switch (op) {
+                case Py_EQ:
+                    /* a list is equal to itself */
+                    Py_RETURN_TRUE;
+                case Py_NE:
+                    Py_RETURN_FALSE;
+            }
+        }
         cmp = dict_equal((PyDictObject *)v, (PyDictObject *)w);
         if (cmp < 0)
             return NULL;
