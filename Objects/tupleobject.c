@@ -669,6 +669,23 @@ tuple_richcompare(PyObject *v, PyObject *w, int op)
     vt = (PyTupleObject *)v;
     wt = (PyTupleObject *)w;
 
+    if (vt == wt) {
+        switch (op) {
+            case Py_EQ:
+            case Py_LE:
+            case Py_GE:
+                /* a list is equal to itself */
+                Py_RETURN_TRUE;
+            case Py_NE:
+            case Py_LT:
+            case Py_GT:
+                Py_RETURN_FALSE;
+            default:
+                PyErr_BadArgument();
+                return NULL;
+        }
+    }
+
     vlen = Py_SIZE(vt);
     wlen = Py_SIZE(wt);
 
